@@ -1,0 +1,84 @@
+<template>
+    <lightning-card title="Service Copilot" icon-name="utility:sparkles">
+        <div class="slds-p-horizontal_medium">
+            <lightning-button-group>
+                <lightning-button
+                    label="Summarize case"
+                    data-id="summarize"
+                    onclick={handleSummarize}
+                    disabled={isLoading}
+                ></lightning-button>
+                <lightning-button
+                    label="Draft reply"
+                    data-id="reply"
+                    onclick={handleDraftReply}
+                    disabled={isLoading}
+                ></lightning-button>
+                <lightning-button
+                    label="Suggest next actions"
+                    data-id="actions"
+                    onclick={handleSuggestActions}
+                    disabled={isLoading}
+                ></lightning-button>
+            </lightning-button-group>
+
+            <template lwc:if={isLoading}>
+                <div class="slds-is-relative slds-m-vertical_large" style="min-height: 4rem">
+                    <lightning-spinner alternative-text="Asking Claude" size="small"></lightning-spinner>
+                </div>
+            </template>
+
+            <template lwc:if={errorMessage}>
+                <div class="slds-m-top_medium slds-text-color_error" data-id="error" role="alert">{errorMessage}</div>
+            </template>
+
+            <template lwc:if={isEmpty}>
+                <p class="slds-m-top_medium slds-text-color_weak" data-id="empty">
+                    Ask the copilot to summarize this case, draft a reply, or suggest next actions.
+                </p>
+            </template>
+
+            <template lwc:if={hasResult}>
+                <div class="slds-m-top_medium">
+                    <h3 class="slds-text-heading_small slds-m-bottom_x-small">{resultTitle}</h3>
+                    <lightning-formatted-text
+                        value={resultText}
+                        data-id="result"
+                        class="result"
+                    ></lightning-formatted-text>
+
+                    <template lwc:if={hasActions}>
+                        <ul class="slds-m-top_small" data-id="actions-list">
+                            <template for:each={actions} for:item="action">
+                                <li key={action.key} class="slds-box slds-box_x-small slds-m-bottom_x-small">
+                                    <p class="slds-text-title_bold">{action.label}</p>
+                                    <p class="slds-text-body_small slds-m-bottom_x-small">{action.rationale}</p>
+                                    <lightning-button
+                                        variant="brand"
+                                        label="Confirm"
+                                        data-key={action.key}
+                                        data-id="confirm"
+                                        onclick={handleConfirmAction}
+                                        disabled={runningAction}
+                                    ></lightning-button>
+                                    <lightning-button
+                                        class="slds-m-left_x-small"
+                                        label="Dismiss"
+                                        data-key={action.key}
+                                        data-id="dismiss"
+                                        onclick={handleDismissAction}
+                                    ></lightning-button>
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
+
+                    <p class="slds-m-top_small slds-text-body_small slds-text-color_weak">
+                        AI-generated. Review before sending or acting. Personal data was masked before leaving
+                        Salesforce.
+                    </p>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

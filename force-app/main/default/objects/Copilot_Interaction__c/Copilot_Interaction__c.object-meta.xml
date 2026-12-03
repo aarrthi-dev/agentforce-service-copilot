@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description
+    >Audit log of every Service Copilot call: who asked what, which model answered, tokens, latency and outcome.</description>
+    <enableReports>true</enableReports>
+    <enableSearch>false</enableSearch>
+    <label>Copilot Interaction</label>
+    <nameField>
+        <displayFormat>CI-{00000}</displayFormat>
+        <label>Interaction Number</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Copilot Interactions</pluralLabel>
+    <sharingModel>Private</sharingModel>
+</CustomObject>

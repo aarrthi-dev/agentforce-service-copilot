@@ -1,0 +1,4 @@
+[
+  { "sobject": "Account", "saveRefs": true, "resolveRefs": false, "files": ["Accounts.json"] },
+  { "sobject": "Case", "saveRefs": false, "resolveRefs": true, "files": ["Cases.json"] }
+]

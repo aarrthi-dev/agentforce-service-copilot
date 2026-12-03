@@ -1,0 +1,18 @@
+{
+  "name": "agentforce-service-copilot",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Claude-powered service copilot for Salesforce Cases (Apex + LWC)",
+  "scripts": {
+    "test:unit": "sfdx-lwc-jest",
+    "test:unit:coverage": "sfdx-lwc-jest --coverage",
+    "prettier": "prettier --write \"force-app/**/*.{cls,trigger,js,html,css,xml,json}\"",
+    "prettier:verify": "prettier --check \"force-app/**/*.{cls,trigger,js,html,css,xml,json}\""
+  },
+  "devDependencies": {
+    "@prettier/plugin-xml": "^3.4.1",
+    "@salesforce/sfdx-lwc-jest": "^7.0.1",
+    "prettier": "^3.3.3",
+    "prettier-plugin-apex": "^2.2.2"
+  }
+}

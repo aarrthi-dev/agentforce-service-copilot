@@ -1,0 +1,6 @@
+{
+  "records": [
+    { "attributes": { "type": "Account", "referenceId": "AcmeRef" }, "Name": "Acme Logistics" },
+    { "attributes": { "type": "Account", "referenceId": "NovaRef" }, "Name": "Nova Health Clinics" }
+  ]
+}

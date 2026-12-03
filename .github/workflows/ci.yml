@@ -1,16 +1,58 @@
-name: Salesforce CI
+name: CI
 on: [push, pull_request]
+permissions:
+  contents: read
+
 jobs:
-  validate:
+  lwc-and-format:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: npm install -g @salesforce/cli
-      # Store a JWT key + client id for your Dev Hub as repo secrets, then uncomment:
-      # - run: sf org login jwt --client-id ${{ secrets.SF_CLIENT_ID }} --jwt-key-file server.key --username ${{ secrets.SF_USERNAME }} -d
-      # - run: sf org create scratch -f config/project-scratch-def.json -a ci -y 1
-      # - run: sf project deploy start -o ci
-      # - run: sf apex run test -o ci -l RunLocalTests -c -w 20
-      # - if: always()
-      #   run: sf org delete scratch -o ci -p
-      - run: echo "Configure Dev Hub secrets to enable scratch-org CI"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Prettier (also syntax-checks Apex)
+        run: npm run prettier:verify
+      - name: LWC Jest tests
+        run: npm run test:unit:coverage
+      - name: Secret scan
+        run: |
+          set +e
+          grep -rInE 'sk-ant-[A-Za-z0-9_-]{10,}' --exclude-dir=node_modules --exclude-dir=.git .
+          rc=$?
+          # 1 = no match (pass); 0 = key found; 2 = grep error - both fail the build
+          [ "$rc" -eq 1 ]
+
+  apex:
+    # Runs only once Dev Hub JWT secrets are configured; skipped (not failed) until then.
+    runs-on: ubuntu-latest
+    needs: lwc-and-format
+    env:
+      SF_CLIENT_ID: ${{ secrets.SF_CLIENT_ID }}
+      SF_USERNAME: ${{ secrets.SF_USERNAME }}
+      SF_JWT_KEY: ${{ secrets.SF_JWT_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip notice
+        if: env.SF_CLIENT_ID == ''
+        run: echo "::notice::Dev Hub secrets not set - skipping scratch-org Apex tests"
+      - name: Install Salesforce CLI
+        if: env.SF_CLIENT_ID != ''
+        run: npm install -g @salesforce/cli
+      - name: Authenticate Dev Hub
+        if: env.SF_CLIENT_ID != ''
+        run: |
+          echo "$SF_JWT_KEY" > server.key
+          sf org login jwt --client-id "$SF_CLIENT_ID" --jwt-key-file server.key --username "$SF_USERNAME" --set-default-dev-hub
+          rm server.key
+      - name: Create scratch org, deploy, run Apex tests
+        if: env.SF_CLIENT_ID != ''
+        run: |
+          sf org create scratch -f config/project-scratch-def.json -a ci -d -y 1 -w 10
+          sf project deploy start -o ci -w 20
+          sf apex run test -o ci -l RunLocalTests -c -r human -w 20
+      - name: Delete scratch org
+        if: always() && env.SF_CLIENT_ID != ''
+        run: sf org delete scratch -o ci -p || true
