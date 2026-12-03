@@ -1,0 +1,6 @@
+{
+  "permissions": {
+    "allow": ["Bash(sf project deploy start --dry-run:*)", "Bash(sf apex run test:*)", "Bash(sf code-analyzer run:*)", "Bash(npm run test:unit:*)", "Bash(sf org list:*)"],
+    "deny": ["Bash(sf org delete:*)", "Bash(sf org display --verbose:*)", "Read(./.sf/**)", "Read(./.sfdx/**)"]
+  }
+}

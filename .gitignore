@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+.DS_Store
+.sf/
+.sfdx/
+node_modules/
+coverage/
+.localdevserver/

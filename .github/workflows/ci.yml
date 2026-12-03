@@ -1,0 +1,16 @@
+name: Salesforce CI
+on: [push, pull_request]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install -g @salesforce/cli
+      # Store a JWT key + client id for your Dev Hub as repo secrets, then uncomment:
+      # - run: sf org login jwt --client-id ${{ secrets.SF_CLIENT_ID }} --jwt-key-file server.key --username ${{ secrets.SF_USERNAME }} -d
+      # - run: sf org create scratch -f config/project-scratch-def.json -a ci -y 1
+      # - run: sf project deploy start -o ci
+      # - run: sf apex run test -o ci -l RunLocalTests -c -w 20
+      # - if: always()
+      #   run: sf org delete scratch -o ci -p
+      - run: echo "Configure Dev Hub secrets to enable scratch-org CI"
