@@ -20,7 +20,7 @@ jobs:
       - name: Secret scan
         run: |
           set +e
-          grep -rInE 'sk-ant-[A-Za-z0-9_-]{10,}' --exclude-dir=node_modules --exclude-dir=.git .
+          grep -rInE 'sk-ant-[A-Za-z0-9_-]{10,}|force://[A-Za-z0-9]|BEGIN [A-Z ]*PRIVATE KEY' --exclude-dir=node_modules --exclude-dir=.git .
           rc=$?
           # 1 = no match (pass); 0 = key found; 2 = grep error - both fail the build
           [ "$rc" -eq 1 ]
@@ -44,9 +44,11 @@ jobs:
       - name: Authenticate Dev Hub
         if: env.SF_CLIENT_ID != ''
         run: |
-          echo "$SF_JWT_KEY" > server.key
-          sf org login jwt --client-id "$SF_CLIENT_ID" --jwt-key-file server.key --username "$SF_USERNAME" --set-default-dev-hub
-          rm server.key
+          KEY="$RUNNER_TEMP/server.key"
+          trap 'rm -f "$KEY"' EXIT
+          umask 077
+          printf '%s\n' "$SF_JWT_KEY" > "$KEY"
+          sf org login jwt --client-id "$SF_CLIENT_ID" --jwt-key-file "$KEY" --username "$SF_USERNAME" --set-default-dev-hub
       - name: Create scratch org, deploy, run Apex tests
         if: env.SF_CLIENT_ID != ''
         run: |

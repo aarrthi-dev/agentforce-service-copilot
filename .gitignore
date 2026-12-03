@@ -7,3 +7,9 @@
 node_modules/
 coverage/
 .localdevserver/
+.claude/settings.local.json
+*.key
+*.pem
+*.log
+.vscode/
+.idea/
